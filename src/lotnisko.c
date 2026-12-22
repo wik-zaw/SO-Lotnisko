@@ -2,6 +2,8 @@
 
 #include "common_validacja.h"
 #include "common_ipc.h"
+#include "common_log.h"
+#include <sys/wait.h>
 
 int main(int argc, char **argv)
 {
@@ -31,8 +33,40 @@ int main(int argc, char **argv)
     }
 
 
-    printf("Sprawdz w drugim terminalu: ipcs -a   (masz 10 s)\n");
-    sleep(10);
+    //printf("Sprawdz w drugim terminalu: ipcs -a   (masz 10 s)\n");
+
+    pid_t lg=fork();
+    if (lg==-1) BLAD_FATALNY("fork(logger)");
+    if (lg==0){
+        execl("./bin/logger","logger",(char*)NULL);
+        BLAD_FATALNY("execl(logger)");
+    }
+    sleep(1);
+
+    for (int i=0; i<3;i++){
+        pid_t p=fork();
+        if (p==-1){ BLAD_FATALNY("fork()");}
+        if (p==0){
+            int fd= otworz_log();
+            if (fd==-1) exit(EXIT_FAILURE);
+            for (int j=0;j<5;j++){
+                zapisz_log(fd,"proces testowy %d, linia %d",i,j);
+            }
+            close(fd);
+            exit(EXIT_SUCCESS);
+        }
+    }
+    for (int i = 0; i < 3; i++) {
+    if (wait(NULL) == -1) BLAD_SYS("wait");
+    }
+
+    int fd=otworz_log();
+    zapisz_log(fd,"KONIEC_LOGU");
+    close(fd);
+    waitpid(lg,NULL,0);
+
+
+    //sleep(10);
 
     sprzataj(&ipc);
     printf("IPC usuniete.\n");
