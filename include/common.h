@@ -16,6 +16,8 @@
 #include <sys/sem.h>
 #include <sys/msg.h>
 
+#include <time.h>
+
 //minimalne prawa dla IPC (narazie tak, ewentualnie zmienic )
 #define IPC_PRAWA 0600
 
@@ -42,6 +44,9 @@
 #define SEM_PULA 3
 #define LICZBA_SEM 4
 
+#define SCIEZKA_LOG "/tmp/lotnisko_log.fifo"
+#define LOG_LINIA_MAX 256
+#define PLIK_LOG "logs/symulacja.log"
 
 //jakie stany moze miec pas startowy
 typedef enum{PAS_WOLNY=0, PAS_LADOWANIE, PAS_START, PAS_ZAMKNIETY} stan_pasa_t;
@@ -55,6 +60,7 @@ typedef struct{
     long licznik_start;
     long licznik_przekierowan;
     int skala_cz;
+    long long czas_start;  //rozpoczecie symulacji
 } stan_lotniska_t;
 
 //komunikat
