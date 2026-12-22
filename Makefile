@@ -3,8 +3,7 @@ CFLAGS  = -Wall -Wextra -std=gnu17 -g -Iinclude -pthread
 SRC_DIR = src
 BIN_DIR = bin
 COMMON  = $(wildcard $(SRC_DIR)/common_*.c)
-PROGS   = lotnisko
-
+PROGS   = lotnisko logger
 all: $(addprefix $(BIN_DIR)/,$(PROGS))
 
 $(BIN_DIR)/%: $(SRC_DIR)/%.c $(COMMON) | $(BIN_DIR)
