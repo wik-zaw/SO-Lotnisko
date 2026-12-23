@@ -77,6 +77,18 @@ typedef struct {
     int skala_cz;    //przyspieszenie
 } konfiguracja_t;
 
+
+//zadania do wiezy, im mniejszy tym wazniejszy
+typedef enum {ZAD_AWARIA=1,ZAD_PALIWO,ZAD_PLANOWO,ZAD_OPOZNIONE,ZAD_KONIEC} priorytet_t;
+//akcje
+typedef enum {AK_LADOWANIE=1,AK_START,AK_KONIEC } akcja_t;
+//typy samolotow
+typedef enum {WASKOKADLUBOWY=0,SZEROKOKADLUBOWY} typ_samolotu_t;
+
+#define ODSTEP_PASA_MIN 1.5 //minuty zajetosci pasa na operacje
+#define TURNAROUND_MIN 30.0  //testowe pozniej do zmienienia
+
+
 //obsluga bledow
 #define BLAD_SYS(opis) do { perror(opis); } while (0)
 #define BLAD_FATALNY(opis) do { perror(opis); exit(EXIT_FAILURE); } while (0)

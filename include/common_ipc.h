@@ -28,4 +28,7 @@ int sem_v(int sem_id, int num);
 
 //usuwanie obiektow
 void sprzataj(ipc_t *ipc);
+
+int wyslij_msg(int msg_id, const komunikat_t *m);
+int odbierz_msg(int msg_id,komunikat_t *m, long typ);
 #endif

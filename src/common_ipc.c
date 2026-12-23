@@ -63,7 +63,7 @@ int otworz_ipc(ipc_t *ipc){
     if ((ipc->shm_id=shmget(kl,0,0))==-1) { BLAD_SYS("shmget(otworz)"); return -1;}
 
     if ((kl=klucz(ID_SEM))==-1) return -1;
-    if ((ipc->sem_id=semget(kl,0,0))==-1) {BLAD_SYS("semgwt(otworz)"); return -1;}
+    if ((ipc->sem_id=semget(kl,0,0))==-1) {BLAD_SYS("semget(otworz)"); return -1;}
 
     if ((kl=klucz(ID_MSG_WIEZA))==-1) return -1;
     if((ipc->msg_wieza=msgget(kl,0))==-1) {BLAD_SYS("msgget(otworz wieza)"); return -1;}
@@ -109,4 +109,23 @@ void sprzataj(ipc_t *ipc){
     if (ipc->msg_odp != -1 && msgctl(ipc->msg_odp, IPC_RMID, NULL) == -1)
         BLAD_SYS("msgctl(IPC_RMID odp)");
     ipc->shm_id = ipc->sem_id = ipc->msg_wieza = ipc->msg_odp = -1;
+}
+
+
+int wyslij_msg(int msg_id, const komunikat_t *m){
+    while(msgsnd(msg_id,m,KOMUNIKAT_ROZMIAR,0)==-1){
+        if (errno=EINTR) continue;
+        BLAD_SYS("msgsnd");
+        return -1;
+    }
+    return 0;
+}
+
+int odbierz_msg(int msg_id, komunikat_t *m, long typ){
+    while (msgrcv(msg_id,m,KOMUNIKAT_ROZMIAR,typ,0)==-1){
+        if (errno==EINTR) continue;
+        BLAD_SYS("msgrcv");
+        return -1;
+    }
+    return 0;
 }
